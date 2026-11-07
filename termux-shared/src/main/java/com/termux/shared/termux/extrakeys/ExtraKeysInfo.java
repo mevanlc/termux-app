@@ -27,6 +27,9 @@ import org.json.JSONObject;
  * In advance json dict mode, the key can also be a sequence of space separated keys instead of one
  * key. This can be done by replacing `key` key/value pair of the dict with a `macro` key/value pair.
  * The syntax is `{macro: 'KEY COMBINATION'}`. For example {macro: 'HOME RIGHT', ...}.
+ * A macro token can use `KEY:N` to repeat it N times, e.g. `{macro: 'HOME RIGHT:5'}`.
+ * N is a nonnegative decimal integer; zero skips the token. Repetition is equivalent to writing
+ * the token N times, so modifiers still apply only to the next non-modifier key.
  *
  * In advance json dict mode, you can define a nested json dict with the `popup` key which will be
  * used as the popup key and will be triggered on swipe up. The syntax can be

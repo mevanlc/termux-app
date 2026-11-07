@@ -55,7 +55,7 @@
             },
             "macro": {
               "type": "string",
-              "description": "A space separated sequence of keys to send, e.g. \"CTRL f d\". Mutually exclusive with \"key\"."
+              "description": "A space separated sequence of keys to send, e.g. \"CTRL f d\". Use KEY:N to repeat a token N times, e.g. \"LEFT:46\". N is a nonnegative decimal integer; zero skips the token. Modifiers apply only to the next non-modifier key, as if the repeated token were written out N times. Mutually exclusive with \"key\"."
             },
             "display": {
               "type": "string",

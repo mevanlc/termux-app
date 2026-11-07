@@ -8,8 +8,9 @@ import androidx.annotation.Nullable;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.Arrays;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class ExtraKeyButton {
 
@@ -36,6 +37,9 @@ public class ExtraKeyButton {
      * If the key is a macro, i.e. a sequence of keys separated by space.
      */
     private final boolean macro;
+
+    /** Parsed macro tokens, kept compact until the macro is executed. */
+    private final List<MacroKey> macroKeys;
 
     /**
      * The text that will be displayed on the button.
@@ -94,19 +98,37 @@ public class ExtraKeyButton {
             throw new JSONException("All keys have to specify either key or macro");
         }
 
+        List<MacroKey> parsedMacroKeys = new ArrayList<>();
+        String[] displayKeys = new String[keys.length];
         for (int i = 0; i < keys.length; i++) {
-            keys[i] = replaceAlias(extraKeyAliasMap, keys[i]);
+            String repeatSuffix = "";
+            int repeatCount = 1;
+            if (macro) {
+                int colon = keys[i].lastIndexOf(':');
+                if (colon > 0 && keys[i].substring(colon + 1).matches("[0-9]+")) {
+                    repeatSuffix = keys[i].substring(colon);
+                    try {
+                        repeatCount = Integer.parseInt(repeatSuffix.substring(1));
+                    } catch (NumberFormatException e) {
+                        throw new JSONException("Macro repeat count is too large in \"" + keys[i] + "\"");
+                    }
+                    keys[i] = keys[i].substring(0, colon);
+                }
+            }
+            String key = replaceAlias(extraKeyAliasMap, keys[i]);
+            if (macro) parsedMacroKeys.add(new MacroKey(key, repeatCount));
+            keys[i] = key + repeatSuffix;
+            displayKeys[i] = extraKeyDisplayMap.get(key, key) + repeatSuffix;
         }
 
+        this.macroKeys = Collections.unmodifiableList(parsedMacroKeys);
         this.key = TextUtils.join(" ", keys);
 
         String displayFromConfig = getStringFromJson(config, KEY_DISPLAY_NAME);
         if (displayFromConfig != null) {
             this.display = displayFromConfig;
         } else {
-            this.display = Arrays.stream(keys)
-                .map(key -> extraKeyDisplayMap.get(key, key))
-                .collect(Collectors.joining(" "));
+            this.display = TextUtils.join(" ", displayKeys);
         }
 
         this.popup = popup;
@@ -128,6 +150,29 @@ public class ExtraKeyButton {
     /** Check whether a {@link #macro} is defined or not. */
     public boolean isMacro() {
         return macro;
+    }
+
+    /** Get the macro tokens in order, with aliases resolved and repetition counts parsed. */
+    public List<MacroKey> getMacroKeys() {
+        return macroKeys;
+    }
+
+    public static final class MacroKey {
+        private final String key;
+        private final int repeatCount;
+
+        private MacroKey(String key, int repeatCount) {
+            this.key = key;
+            this.repeatCount = repeatCount;
+        }
+
+        public String getKey() {
+            return key;
+        }
+
+        public int getRepeatCount() {
+            return repeatCount;
+        }
     }
 
     /** Get {@link #display}. */

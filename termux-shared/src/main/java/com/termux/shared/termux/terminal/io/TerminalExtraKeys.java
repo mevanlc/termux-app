@@ -27,23 +27,25 @@ public class TerminalExtraKeys implements ExtraKeysView.IExtraKeysView {
     @Override
     public void onExtraKeyButtonClick(View view, ExtraKeyButton buttonInfo, MaterialButton button) {
         if (buttonInfo.isMacro()) {
-            String[] keys = buttonInfo.getKey().split(" ");
             boolean ctrlDown = false;
             boolean altDown = false;
             boolean shiftDown = false;
             boolean fnDown = false;
-            for (String key : keys) {
-                if (SpecialButton.CTRL.getKey().equals(key)) {
-                    ctrlDown = true;
-                } else if (SpecialButton.ALT.getKey().equals(key)) {
-                    altDown = true;
-                } else if (SpecialButton.SHIFT.getKey().equals(key)) {
-                    shiftDown = true;
-                } else if (SpecialButton.FN.getKey().equals(key)) {
-                    fnDown = true;
-                } else {
-                    onTerminalExtraKeyButtonClick(view, key, ctrlDown, altDown, shiftDown, fnDown);
-                    ctrlDown = false; altDown = false; shiftDown = false; fnDown = false;
+            for (ExtraKeyButton.MacroKey macroKey : buttonInfo.getMacroKeys()) {
+                String key = macroKey.getKey();
+                for (int i = 0; i < macroKey.getRepeatCount(); i++) {
+                    if (SpecialButton.CTRL.getKey().equals(key)) {
+                        ctrlDown = true;
+                    } else if (SpecialButton.ALT.getKey().equals(key)) {
+                        altDown = true;
+                    } else if (SpecialButton.SHIFT.getKey().equals(key)) {
+                        shiftDown = true;
+                    } else if (SpecialButton.FN.getKey().equals(key)) {
+                        fnDown = true;
+                    } else {
+                        onTerminalExtraKeyButtonClick(view, key, ctrlDown, altDown, shiftDown, fnDown);
+                        ctrlDown = false; altDown = false; shiftDown = false; fnDown = false;
+                    }
                 }
             }
         } else {

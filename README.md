@@ -101,6 +101,17 @@ Nerd Font distributions, are fine). Reload with `termux-reload-settings`.
 
 - **Multiple key panels**: the toolbar can hold any number of key panels, which
   you swipe between. See [extra-keys panels](#extra-keys-panels) below.
+- **Macro repetition**: in a `macro`, write `KEY:N` to repeat that token `N`
+  times, including key aliases and literal text. For example:
+
+  ```json
+  {"macro": "ESC LEFT :q! LEFT:46 CTRL m"}
+  ```
+
+  This sends `ESC`, `LEFT`, the text `:q!`, 46 more `LEFT` keys, then `Ctrl+m`.
+  The count is a nonnegative decimal integer; `KEY:0` sends nothing. Repetition
+  behaves like writing the token out `N` times, so `CTRL LEFT:3` sends one
+  `Ctrl+Left` followed by two plain `Left` keys. This also works in popup macros.
 - **Double-tap modifier lock**: quickly tapping `CTRL`, `ALT`, `SHIFT`, or
   `FN` twice locks it (same effect as the existing long-press lock) so it
   stays applied across keystrokes until tapped again. Locked modifiers are
