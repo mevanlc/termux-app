@@ -92,6 +92,10 @@ public class TermuxTerminalExtraKeys extends TerminalExtraKeys {
         }
 
         mExtraKeysLayout = createExtraKeysLayout(extraKeysStyle);
+        // A settings reload can remove the only POPUP_SHIFT key from the layout.
+        SpecialButtonState popupShift = mSpecialButtons.get(SpecialButton.POPUP_SHIFT);
+        popupShift.setIsLocked(false);
+        popupShift.setIsActive(false);
     }
 
     private ExtraKeysLayout createExtraKeysLayout(String extraKeysStyle) {
@@ -204,6 +208,12 @@ public class TermuxTerminalExtraKeys extends TerminalExtraKeys {
         });
         mScrollButtons.add(button);
         updateScrollButtonIcon(extraKeysView, button);
+    }
+
+    @Override
+    public void onExtraKeyButtonRemoved(ExtraKeysView extraKeysView, MaterialButton button) {
+        mScrollButtons.remove(button);
+        if (button == mLastScrollTapButton) mLastScrollTapButton = null;
     }
 
     @Override

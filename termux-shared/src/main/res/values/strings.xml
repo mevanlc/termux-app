@@ -135,4 +135,8 @@
     <string name="log_level_unknown">*Unknown*</string>
     <string name="log_level_value">Logcat log level set to \"%1$s\"</string>
 
+    <string name="extra_keys_popup_shift_off">Popup shift off</string>
+    <string name="extra_keys_popup_shift_on">Popup shift on</string>
+    <string name="extra_keys_popup_shift_locked">Popup shift locked</string>
+
 </resources>

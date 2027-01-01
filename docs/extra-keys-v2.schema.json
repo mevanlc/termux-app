@@ -43,7 +43,7 @@
   },
   "$defs": {
     "key": {
-      "description": "A key name, or an object describing the key.",
+      "description": "A key name, or an object describing the key. POPUP_SHIFT swaps the tap and swipe-up actions of keys that have a popup across all extra-keys panels. Tap to activate for one non-modifier extra-key action; double-tap or long-press from off to lock.",
       "oneOf": [
         { "type": "string" },
         {
@@ -51,7 +51,7 @@
           "properties": {
             "key": {
               "type": "string",
-              "description": "The name of the key, e.g. \"ESC\", \"HOME\", \"F1\". A name that is not a known key is sent to the terminal as literal text."
+              "description": "The name of the key, e.g. \"ESC\", \"HOME\", \"F1\", \"POPUP_SHIFT\". A name that is not a known key is sent to the terminal as literal text."
             },
             "macro": {
               "type": "string",
@@ -62,7 +62,7 @@
               "description": "The text to show on the button instead of the derived one."
             },
             "popup": {
-              "description": "The key triggered by swiping up on this one.",
+              "description": "The key triggered by swiping up on this one. While POPUP_SHIFT is active, the popup is the tap action and the base key is the swipe-up action.",
               "$ref": "#/$defs/key"
             }
           },

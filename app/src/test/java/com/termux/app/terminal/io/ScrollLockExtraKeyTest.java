@@ -11,6 +11,7 @@ import com.termux.app.TermuxActivity;
 import com.termux.shared.termux.extrakeys.ExtraKeysConstants;
 import com.termux.shared.termux.extrakeys.ExtraKeysInfo;
 import com.termux.shared.termux.extrakeys.ExtraKeysView;
+import com.termux.shared.termux.extrakeys.SpecialButton;
 import com.termux.shared.termux.settings.properties.TermuxAppSharedProperties;
 import com.termux.shared.termux.terminal.TermuxTerminalSessionClientBase;
 import com.termux.shared.termux.terminal.TermuxTerminalViewClientBase;
@@ -59,17 +60,26 @@ public class ScrollLockExtraKeyTest {
     }
 
     private ExtraKeysView createPanel() throws Exception {
+        return createPanel("[['SCROLL']]");
+    }
+
+    private ExtraKeysView createPanel(String rows) throws Exception {
         ExtraKeysView panel = new ExtraKeysView(RuntimeEnvironment.getApplication(), null);
         panel.setExtraKeysViewClient(client);
-        panel.reload(new ExtraKeysInfo("[['SCROLL']]", "default", ExtraKeysConstants.CONTROL_CHARS_ALIASES), 100);
+        panel.setSpecialButtons(client.getSpecialButtons());
+        panel.reload(new ExtraKeysInfo(rows, "default", ExtraKeysConstants.CONTROL_CHARS_ALIASES), 100);
         panel.layout(0, 0, 200, 100);
         return panel;
     }
 
     private void touch(int action, float y) {
+        touch(scroll, action, y);
+    }
+
+    private void touch(MaterialButton button, int action, float y) {
         long now = SystemClock.uptimeMillis();
         MotionEvent event = MotionEvent.obtain(now, now, action, 50, y, 0);
-        scroll.dispatchTouchEvent(event);
+        button.dispatchTouchEvent(event);
         event.recycle();
     }
 
@@ -158,5 +168,33 @@ public class ScrollLockExtraKeyTest {
         tap();
         assertEquals(0, otherScroll.getStrokeWidth());
         assertEquals("Scroll lock off", otherScroll.getContentDescription());
+    }
+
+    @Test
+    public void scrollLockOnThePopupLayerRetainsItsBehaviorAndDropsItsIconWhenRebound() throws Exception {
+        ExtraKeysView panel = createPanel("[['POPUP_SHIFT', {key: 'ESC', popup: 'SCROLL'}]]");
+        MaterialButton shift = (MaterialButton) panel.getChildAt(0);
+        MaterialButton action = (MaterialButton) panel.getChildAt(1);
+        shift.performClick();
+        assertNotNull(action.getIcon());
+        assertEquals("Scroll lock off", action.getContentDescription());
+        action.performClick();
+        assertTrue(terminal.mEmulator.isAutoScrollDisabled());
+        assertFalse(panel.readSpecialButton(SpecialButton.POPUP_SHIFT, false));
+        client.updateScrollButtonIcons();
+        assertNull(action.getIcon());
+        assertNull(action.getContentDescription());
+        assertEquals("ESC", action.getText().toString());
+        assertFalse(action.isLongClickable());
+
+        pauseBetweenGestures();
+        shift.performClick();
+        touch(action, MotionEvent.ACTION_DOWN, 50);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(panel.getLongPressTimeout() + 1));
+        touch(action, MotionEvent.ACTION_UP, 50);
+        assertTrue(terminal.mEmulator.isGameModeEnabled());
+        assertFalse(panel.readSpecialButton(SpecialButton.POPUP_SHIFT, false));
+        assertNull(action.getIcon());
+        assertFalse(action.isLongClickable());
     }
 }

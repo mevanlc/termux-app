@@ -5,11 +5,14 @@ import android.content.res.ColorStateList;
 import androidx.annotation.NonNull;
 
 import com.google.android.material.button.MaterialButton;
+import com.termux.shared.R;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** The {@link Class} that maintains a state of a {@link SpecialButton} */
 public class SpecialButtonState {
@@ -30,6 +33,9 @@ public class SpecialButtonState {
      * grouping by view lets a view drop only its own buttons when it is reloaded or discarded. */
     final Map<ExtraKeysView, List<MaterialButton>> buttons = new LinkedHashMap<>();
 
+    /** All panels observing the popup layer, including panels without a POPUP_SHIFT button. */
+    final Set<ExtraKeysView> popupShiftViews = new LinkedHashSet<>();
+
     /** Set {@link #isCreated}. */
     public void setIsCreated(boolean value) {
         isCreated = value;
@@ -37,8 +43,13 @@ public class SpecialButtonState {
 
     /** Set {@link #isActive}. */
     public void setIsActive(boolean value) {
+        boolean changed = isActive != value;
         isActive = value;
         updateButtonStates();
+        if (changed) {
+            for (ExtraKeysView view : popupShiftViews)
+                view.updatePopupShiftButtons();
+        }
     }
 
     /** Set {@link #isLocked}. */
@@ -80,6 +91,14 @@ public class SpecialButtonState {
         buttons.remove(extraKeysView);
     }
 
+    void removeButton(@NonNull ExtraKeysView extraKeysView, @NonNull MaterialButton button) {
+        List<MaterialButton> viewButtons = buttons.get(extraKeysView);
+        if (viewButtons != null) {
+            viewButtons.remove(button);
+            if (viewButtons.isEmpty()) buttons.remove(extraKeysView);
+        }
+    }
+
     private void updateButtonStates() {
         for (Map.Entry<ExtraKeysView, List<MaterialButton>> entry : buttons.entrySet()) {
             for (MaterialButton button : entry.getValue())
@@ -89,7 +108,13 @@ public class SpecialButtonState {
 
     /** Apply the current active and sticky visual state to a button of {@code extraKeysView}. */
     public void updateButtonState(@NonNull ExtraKeysView extraKeysView, @NonNull MaterialButton button) {
-        button.setTextColor(isActive ? extraKeysView.getButtonActiveTextColor() : extraKeysView.getButtonTextColor());
+        int color = isActive ? extraKeysView.getButtonActiveTextColor() : extraKeysView.getButtonTextColor();
+        button.setTextColor(color);
+        if (this == extraKeysView.getPopupShiftState()) {
+            button.setIconTint(ColorStateList.valueOf(color));
+            button.setContentDescription(button.getContext().getString(!isActive ? R.string.extra_keys_popup_shift_off :
+                isLocked ? R.string.extra_keys_popup_shift_locked : R.string.extra_keys_popup_shift_on));
+        }
         if (isActive && isLocked) {
             button.setStrokeColor(ColorStateList.valueOf(extraKeysView.getButtonActiveTextColor()));
             button.setStrokeWidth(getStickyStrokeWidth(extraKeysView));

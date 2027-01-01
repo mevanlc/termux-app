@@ -17,7 +17,7 @@ and adds:
 - real bold/italic terminal font variants via `font-bold.ttf`,
   `font-italic.ttf`, and `font-bold-italic.ttf`;
 - extra-keys toolbar improvements: any number of named key panels loaded from a
-  json file, double-tap modifier locking, swipe-up key cancellation, and a
+  json file, double-tap modifier locking, popup shift, swipe-up key cancellation, and a
   scroll-lock icon with a third state for game mode;
 - a swipe-navigable history for the toolbar text input;
 - per-session font zoom, a configurable minimum zoom size, and a configurable
@@ -116,6 +116,15 @@ Nerd Font distributions, are fine). Reload with `termux-reload-settings`.
   `FN` twice locks it (same effect as the existing long-press lock) so it
   stays applied across keystrokes until tapped again. Locked modifiers are
   outlined with a thin border.
+- **Popup shift**: add `POPUP_SHIFT` to an extra-keys layout to swap the tap
+  and swipe-up actions of every key with a popup, across all key panels.
+  Keys without popups keep their usual actions. The repeat-arrow icon lights
+  up until the next non-modifier extra-key action. Double-tap or long-press
+  from off to lock the layer, indicated by a thin border. Tap again to turn
+  it off. Cancelled gestures and modifier toggles preserve the active layer.
+  For example, `[["POPUP_SHIFT", {"key": "LEFT", "popup": "HOME"}, "CTRL"]]`
+  lets you tap `HOME` and swipe up for `LEFT` while shifted. The layer resets
+  when settings are reloaded.
 - **Swipe-up cancellation**: pressing a key and sliding the finger up off the
   button before releasing cancels the key press (or opens the key's popup, if
   it defines one) instead of firing the key.
